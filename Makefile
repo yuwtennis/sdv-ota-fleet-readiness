@@ -57,7 +57,7 @@ deploy-vehicle: img-pull-secret
 
 clean-vehicle:
 	helm uninstall vehicle -n vehicle --kubeconfig=$(VEHICLE_KUBE_CONFIG) ; \
-	bash vm-teardown.sh ; \
+	sudo bash vm-teardown.sh ; \
 	rm -f vehicle.*
 
 clean-cloud:
