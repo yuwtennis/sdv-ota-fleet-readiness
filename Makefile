@@ -47,7 +47,7 @@ enroll-cred:
 	# Elude the complicity of variable expansion order
 	KUBECONFIG=$(CLOUD_KUBE_CONFIG) bash scripts/enroll-cred.sh
 
-deploy-vehicle:
+deploy-vehicle: img-pull-secret
 	helm install vehicle ./charts/vehicle \
 		--kubeconfig=$(VEHICLE_KUBE_CONFIG) \
 		--namespace vehicle \
@@ -70,3 +70,11 @@ clean-infra:
 
 clean-all: clean-vehicle clean-cloud clean-infra
 	echo "Clean all"
+
+img-pull-secret:
+	kubectl delete secret regcred --kubeconfig=$(VEHICLE_KUBE_CONFIG) -n vehicle || true
+	kubectl create ns --kubeconfig=$(VEHICLE_KUBE_CONFIG) vehicle || true
+	kubectl create secret docker-registry regcred --kubeconfig=$(VEHICLE_KUBE_CONFIG) -n vehicle \
+	  --docker-server=asia-northeast1-docker.pkg.dev \
+	  --docker-username=oauth2accesstoken \
+	  --docker-password="$$(gcloud auth print-access-token)"
