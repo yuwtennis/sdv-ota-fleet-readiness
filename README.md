@@ -94,26 +94,35 @@ terraform apply
 
 ```shell
 gcloud container clusters get-credentials data-plane-cluster --zone asia-northeast1-a
+cd ../
 make deploy-cloud
 ```
 
 #### 3.Generate and sign certificate
+EMQX ([doc](https://docs.emqx.com/en/emqx/latest/guides/access-control/authn/x509.html#initialize-client-attributes-from-certificate-subject-alternative-names)) requires the subjectAltName to be set to the UUID of the device
 
-Since there is no enrollment service, I will mimic the process.
-EMQX requires the subjectAltName to be set to the UUID of the device
-https://docs.emqx.com/en/emqx/latest/guides/access-control/authn/x509.html#initialize-client-attributes-from-certificate-subject-alternative-names
-Use urn to identify the device.
-# https://developer.mozilla.org/ja/docs/Web/URI/Reference/Schemes/urn
+here, [urn](https://developer.mozilla.org/ja/docs/Web/URI/Reference/Schemes/urn) is used to identify the device for this purpose
+
 
 ```shell
 make enroll-cred
 ```
 
-#### 4.Generate sa key
+#### 4.Setup connector to send message from EMQX to Google Cloud Pubsub
+The key will be used to connect emqx and the pubsub.
+
+Follow the [doc](https://docs.emqx.com/en/cloud/latest/data_integration/gcp_pubsub.html#stream-mqtt-data-into-gcp-pub-sub). 
 
 ```shell
+# Create service account key
 gcloud iam service-accounts keys create sa-key.json \
   --iam-account data-broker-pubsub-write@$(gcloud config get project).iam.gserviceaccount.com
+```
+
+Use port-forwarding to connect to the EMQX pod.
+
+```shell
+kubectl port-forward svc/emqx-dashboard 18083:18083 -n data-plane
 ```
 
 #### Local vehicle setup
@@ -121,7 +130,7 @@ gcloud iam service-accounts keys create sa-key.json \
 1. Create VM
 
 ```shell
-# Deploy
+# Create local VM
 sudo sh vm-init.sh
 
 # Get kubeconfig
@@ -129,18 +138,6 @@ IPV4_ADDR=$(sudo virsh domifaddr vehicle | grep ipv4 | cut -f 15 -d ' ')
 scp sdv@${IPV4_ADDR%\/*}:/etc/rancher/k3s/k3s.yaml .
 sed -i "s|127.0.0.1|${IPV4_ADDR%\/*}|"  k3s.yaml
 ```
-
-2. Set cred for Image pulling
-# TODO Use workload identity with k8s sa 
-```shell
-export KUBECONFIG=k3s.yaml
-kubectl delete secret regcred -n vehicle
-kubectl create secret docker-registry regcred -n vehicle \
-  --docker-server=asia-northeast1-docker.pkg.dev \
-  --docker-username=oauth2accesstoken \
-  --docker-password="$(gcloud auth print-access-token)"
-```
-
 2.Deploy apps
 ```shell
 make deploy-vehicle
