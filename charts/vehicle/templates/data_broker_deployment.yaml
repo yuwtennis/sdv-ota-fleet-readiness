@@ -26,6 +26,13 @@ spec:
             - mountPath: "/mosquitto/config"
               name: mosquitto-config
               readOnly: true
+          resources:
+            limits:
+              memory: "1536Mi"
+              cpu: "1000m"
+            requests:
+              memory: "1024Mi"
+              cpu: "500m"
       volumes:
         - name: mosquitto-config
           configMap:
