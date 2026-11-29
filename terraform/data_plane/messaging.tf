@@ -10,7 +10,7 @@ resource "google_bigquery_table" "vehicle_telemetry" {
   table_id            = "raw_vehicle_telemetry"
   deletion_protection = false
   time_partitioning {
-    type = "DAY"
+    type  = "DAY"
     field = "publish_received_at"
   }
   # Based on doc. pub_props and client_attrs are skipped since they are not set.
@@ -164,13 +164,13 @@ resource "google_pubsub_subscription" "vehicle_state_topic_bq_sub" {
   topic = google_pubsub_topic.vehicle_state_topic.id
 
   bigquery_config {
-    table            = "${google_bigquery_table.vehicle_telemetry.project}.${google_bigquery_table.vehicle_telemetry.dataset_id}.${google_bigquery_table.vehicle_telemetry.table_id}"
-    use_table_schema = true
+    table               = "${google_bigquery_table.vehicle_telemetry.project}.${google_bigquery_table.vehicle_telemetry.dataset_id}.${google_bigquery_table.vehicle_telemetry.table_id}"
+    use_table_schema    = true
     drop_unknown_fields = true
   }
 
   dead_letter_policy {
-    dead_letter_topic = google_pubsub_topic.vehicle_state_topic_dlq.id
+    dead_letter_topic     = google_pubsub_topic.vehicle_state_topic_dlq.id
     max_delivery_attempts = 5
   }
 

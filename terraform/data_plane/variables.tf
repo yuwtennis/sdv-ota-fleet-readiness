@@ -15,8 +15,8 @@ variable "zone_name" {
 
 variable "project" {
   description = ""
-  type        = object({
-    id=string,
-    number=number
+  type = object({
+    id     = string,
+    number = number
   })
 }

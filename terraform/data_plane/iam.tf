@@ -12,7 +12,7 @@ resource "google_project_iam_member" "allow_data_broker_pubsub_write" {
 
 // For DNS challenge w/ Lets encrypt
 resource "google_service_account" "dns01_solver" {
-  account_id = "dns01-solver"
+  account_id   = "dns01-solver"
   display_name = "DNS01 solver"
 }
 
@@ -23,7 +23,7 @@ resource "google_service_account_iam_member" "allow_wi_to_certmanager" {
 }
 
 resource "google_project_iam_member" "allow_dns_editor_to_dns01_solver" {
-  role               = "roles/dns.editor"
-  member             = "serviceAccount:${google_service_account.dns01_solver.email}"
-  project            = var.project.id
+  role    = "roles/dns.editor"
+  member  = "serviceAccount:${google_service_account.dns01_solver.email}"
+  project = var.project.id
 }

@@ -20,7 +20,7 @@ resource "google_compute_router_nat" "nat" {
   nat_ip_allocate_option             = "AUTO_ONLY"
   source_subnetwork_ip_ranges_to_nat = "LIST_OF_SUBNETWORKS"
   subnetwork {
-    name = module.data_plane.subnet.id
+    name                    = module.data_plane.subnet.id
     source_ip_ranges_to_nat = ["LIST_OF_SECONDARY_IP_RANGES"]
     secondary_ip_range_names = [
       module.data_plane.subnet.pod_range_name
