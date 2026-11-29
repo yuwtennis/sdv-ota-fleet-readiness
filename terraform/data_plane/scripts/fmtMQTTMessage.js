@@ -1,4 +1,5 @@
 
+// TODO validation of the received message before any transformation happens
 function fmtMQTTMessage(message, metadata) {
     const data = JSON.parse(message.data);
 
