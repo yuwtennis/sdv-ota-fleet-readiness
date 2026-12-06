@@ -1,5 +1,32 @@
 # sdv-ota-fleet-readiness
 
+This is the code base for the ota [project](https://yuwlab.com/projects/ota-fleet-readiness/) for my portfolio.
+
+## Components
+
+```markdown
+.
+├── charts
+│   ├── data_plane
+│   ├── pki
+│   └── vehicle
+├── scripts
+├── sdvotafleetreadiness
+├── terraform
+│   └── data_plane
+└── tests
+    └── integration
+```
+
+- `charts` contains helm charts for deployment
+  - `data_plane` contains the components of the data plane in the cloud
+  - `pki` contains certificates that is needed for cloud and vehicle side
+  - `vehicle` contains apps for the vehicle side 
+- `scripts` contains convenient scripts for deployment
+- `sdvotafleetreadiness` contains the source code of the service which is in python
+- `terraform` contains terraform code for cloud deployment
+- `tests` contains unit tests and integration tests
+
 ## Deployment lifecycle
 
 ### Init
